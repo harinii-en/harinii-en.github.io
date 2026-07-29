@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offer Check — Verify before you accept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FBF8FF;
+    --bg-card: #FFFFFF;
+    --lavender: #EFE9FB;
+    --coral: #FF8A73;
+    --coral-soft: #FFE3DB;
+    --coral-dark: #E86F58;
+    --mint: #6FCFAE;
+    --mint-soft: #DEF5EC;
+    --amber-soft: #FFEBC2;
+    --amber-ink: #A6690A;
+    --red-soft: #FFDCDC;
+    --red-ink: #C24949;
+    --green-soft: #DCF3E0;
+    --green-ink: #398256;
+    --ink: #3D3652;
+    --ink-soft: #837C99;
+    --line: #EAE4F7;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Nunito', sans-serif;
+    line-height: 1.55;
+  }
+
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 22px; }
+  h1, h2, h3 { font-family: 'Baloo 2', sans-serif; }
+
+  /* blobs */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.5;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .blob1 { width: 340px; height: 340px; background: var(--coral-soft); top: -120px; right: -100px; }
+  .blob2 { width: 300px; height: 300px; background: var(--mint-soft); bottom: 10%; left: -140px; }
+  .blob3 { width: 260px; height: 260px; background: var(--lavender); top: 40%; right: -160px; }
+
+  nav { padding: 22px 0; position: relative; z-index: 2; }
+  nav .wrap { display: flex; justify-content: space-between; align-items: center; }
+  .logo { display: flex; align-items: center; gap: 8px; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 19px; color: var(--coral-dark); }
+  .logo-icon {
+    width: 34px; height: 34px; border-radius: 12px; background: var(--coral);
+    display: flex; align-items: center; justify-content: center; color: white;
+    transform: rotate(-6deg);
+  }
+  .nav-badge { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); background: var(--bg-card); padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--line); }
+
+  header.hero { padding: 48px 0 44px; position: relative; z-index: 2; }
+  header.hero h1 { font-weight: 700; font-size: 36px; line-height: 1.25; margin-bottom: 14px; color: var(--ink); }
+  header.hero h1 .hl { color: var(--coral); }
+  header.hero p { color: var(--ink-soft); font-size: 16px; max-width: 480px; font-weight: 500; }
+
+  .card {
+    background: var(--bg-card);
+    border-radius: 26px;
+    box-shadow: 0 14px 40px rgba(150, 120, 200, 0.12);
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+  }
+
+  .field-block { padding: 24px 28px; border-bottom: 2px dashed var(--line); }
+  .field-block label { display: block; font-size: 13.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 8px; }
+  .field-block input {
+    width: 100%; padding: 12px 16px; border: 2px solid var(--line); border-radius: 14px;
+    font-family: 'Nunito', sans-serif; font-size: 15px; color: var(--ink); font-weight: 600;
+  }
+  .field-block input:focus { outline: none; border-color: var(--coral); }
+
+  .category-block { border-bottom: 2px dashed var(--line); }
+  .category-block:last-child { border-bottom: none; }
+  .category-head { display: flex; align-items: center; gap: 10px; padding: 18px 28px 8px; }
+  .category-head .icon-badge {
+    width: 30px; height: 30px; border-radius: 10px; background: var(--mint-soft);
+    display: flex; align-items: center; justify-content: center; color: var(--mint);
+    flex-shrink: 0;
+  }
+  .category-head h2 { font-size: 15.5px; font-weight: 700; color: var(--ink); }
+
+  .check-item { display: flex; gap: 14px; align-items: flex-start; padding: 13px 28px 13px 68px; cursor: pointer; transition: background 0.15s ease; }
+  .check-item:hover { background: var(--lavender); }
+
+  .checkbox {
+    width: 22px; height: 22px; border: 2px solid #D9D2EC; border-radius: 8px;
+    flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: transparent; font-weight: 800; transition: all 0.18s cubic-bezier(.34,1.56,.64,1);
+  }
+  .check-item.checked .checkbox { background: var(--coral); border-color: var(--coral); color: white; transform: scale(1.08) rotate(-4deg); }
+  .check-label { font-size: 14.5px; font-weight: 600; }
+
+  .checklist-foot { display: flex; justify-content: space-between; align-items: center; padding: 18px 28px; background: var(--lavender); }
+  .checklist-count { font-size: 13.5px; font-weight: 700; color: var(--coral-dark); }
+
+  .btn {
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15.5px;
+    padding: 16px 30px; border-radius: 999px; border: none; cursor: pointer;
+    background: var(--coral); color: white; width: 100%; margin: 26px 0;
+    transition: transform 0.12s ease, background 0.15s ease;
+    box-shadow: 0 8px 20px rgba(255,138,115,0.35);
+  }
+  .btn:hover { background: var(--coral-dark); transform: translateY(-1px); }
+  .btn:active { transform: scale(0.98); }
+  .btn-secondary { background: var(--bg-card); color: var(--coral-dark); border: 2px solid var(--coral-soft); box-shadow: none; }
+  .btn-secondary:hover { background: var(--coral-soft); }
+  .btn-mint { background: var(--mint); box-shadow: 0 8px 20px rgba(111,207,174,0.35); }
+  .btn-mint:hover { background: #5CBB98; }
+
+  /* RESULT */
+  .result-wrap { display: none; margin-bottom: 36px; }
+  .result-wrap.show { display: block; animation: popIn 0.35s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes popIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  .gauge-section { display: flex; align-items: center; gap: 26px; padding: 30px 28px; border-bottom: 2px dashed var(--line); }
+  .gauge-wrap { position: relative; width: 112px; height: 112px; flex-shrink: 0; }
+  .gauge-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .gauge-track { fill: none; stroke: var(--lavender); stroke-width: 12; }
+  .gauge-fill { fill: none; stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 0.8s cubic-bezier(.4,0,.2,1); }
+  .gauge-fill.low { stroke: var(--mint); }
+  .gauge-fill.medium { stroke: #F5B44E; }
+  .gauge-fill.high { stroke: var(--coral); }
+  .gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .gauge-center .pct { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 23px; }
+  .gauge-center .lbl { font-size: 10px; color: var(--ink-soft); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  .gauge-text .for-label { font-size: 13px; color: var(--ink-soft); font-weight: 600; margin-bottom: 6px; }
+  .badge { font-size: 12.5px; font-weight: 800; padding: 6px 14px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.02em; display: inline-block; }
+  .badge.low { color: var(--green-ink); background: var(--green-soft); }
+  .badge.medium { color: var(--amber-ink); background: var(--amber-soft); }
+  .badge.high { color: var(--red-ink); background: var(--red-soft); }
+  .gauge-text h3 { font-size: 18px; margin-top: 9px; font-weight: 700; }
+
+  .advice-block { padding: 24px 28px; border-bottom: 2px dashed var(--line); }
+  .advice-block h4, .next-steps h4, .history-head h2 { font-size: 13px; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 12px; }
+  .advice-line { display: flex; gap: 10px; padding: 10px 0; font-size: 14.5px; font-weight: 500; border-bottom: 1px solid var(--lavender); }
+  .advice-line:last-child { border-bottom: none; }
+  .advice-line .n { width: 22px; height: 22px; border-radius: 8px; background: var(--coral-soft); color: var(--coral-dark); font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+
+  .next-steps { padding: 24px 28px; }
+  .next-steps p { font-size: 14.5px; font-weight: 500; }
+
+  .result-actions { padding: 20px 28px 26px; display: flex; gap: 12px; }
+  .result-actions .btn { margin: 0; }
+  .toast { font-size: 13px; font-weight: 700; color: var(--green-ink); padding: 0 28px 20px; display: none; }
+  .toast.show { display: block; }
+
+  /* HISTORY */
+  .history-section { margin: 40px 0; position: relative; z-index: 2; }
+  .history-head { display: flex; justify-content: space-between; align-items: center; padding: 22px 28px 4px; }
+  .history-head h2 { margin-bottom: 0; }
+  .clear-btn { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); background: none; border: none; cursor: pointer; text-decoration: underline; }
+  .history-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; border-bottom: 1px solid var(--line); }
+  .history-item:last-child { border-bottom: none; }
+  .history-item .hi-left { display: flex; flex-direction: column; gap: 2px; }
+  .history-item .hi-name { font-size: 14.5px; font-weight: 700; }
+  .history-item .hi-date { font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+  .history-empty { padding: 24px 28px; font-size: 14px; color: var(--ink-soft); font-weight: 500; }
+
+  footer { padding: 30px 0 50px; text-align: center; position: relative; z-index: 2; }
+  footer p { font-size: 13px; color: var(--ink-soft); font-weight: 500; }
+
+  @media (max-width: 640px) {
+    header.hero h1 { font-size: 27px; }
+    .field-block, .check-item, .category-head, .checklist-foot, .gauge-section, .advice-block, .next-steps, .result-actions, .history-head, .history-item { padding-left: 18px; padding-right: 18px; }
+    .check-item { padding-left: 46px; }
+    .gauge-section { flex-direction: column; text-align: center; }
+    .result-actions { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 12L11 14L15.5 9.5M12 3L4 6.5V11.5C4 16.5 7.4 20.9 12 22C16.6 20.9 20 16.5 20 11.5V6.5L12 3Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      Offer Check
+    </div>
+    <div class="nav-badge">Free · Private · Runs in your browser</div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Not sure about that <span class="hl">job offer?</span></h1>
+    <p>Answer a few quick questions and get an instant, friendly risk check — plus what to do next.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <div class="field-block">
+      <label for="companyName">Company name (optional)</label>
+      <input type="text" id="companyName" placeholder="e.g. Acme Solutions Pvt Ltd">
+    </div>
+
+    <div id="categoriesWrap"></div>
+
+    <div class="checklist-foot">
+      <span class="checklist-count"><span id="checkedCount">0</span> of 8 selected</span>
+      <span style="font-size:12.5px; color:var(--ink-soft); font-weight:600;">Tap to select</span>
+    </div>
+  </div>
+
+  <button class="btn" onclick="revealVerdict()">Check this offer</button>
+
+  <div class="result-wrap" id="resultWrap">
+    <div class="card">
+      <div class="gauge-section">
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 120 120">
+            <circle class="gauge-track" cx="60" cy="60" r="50"/>
+            <circle class="gauge-fill" id="gaugeFill" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"/>
+          </svg>
+          <div class="gauge-center">
+            <div class="pct" id="gaugePct">0%</div>
+            <div class="lbl">risk</div>
+          </div>
+        </div>
+        <div class="gauge-text">
+          <div class="for-label" id="forLabel">Assessment</div>
+          <span class="badge" id="badge"></span>
+          <h3 id="scoreText">0 / 20 points</h3>
+        </div>
+      </div>
+
+      <div class="advice-block">
+        <h4>What we found</h4>
+        <div id="adviceList"></div>
+      </div>
+
+      <div class="next-steps">
+        <h4>Recommended next step</h4>
+        <p id="nextStepText"></p>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn btn-secondary" onclick="copySummary()">Copy summary</button>
+        <button class="btn btn-mint" onclick="downloadReport()">Download report</button>
+      </div>
+      <div class="toast" id="copyToast">Copied to clipboard.</div>
+    </div>
+  </div>
+
+  <div class="history-section card">
+    <div class="history-head">
+      <h2>Your past checks</h2>
+      <button class="clear-btn" onclick="clearHistory()">Clear all</button>
+    </div>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>Built by Harini Narayanan. A pattern-based first check, not legal or professional advice — always verify independently. Nothing you enter leaves your browser.</p>
+  </div>
+</footer>
+
+<script>
+  const categories = [
+    {
+      name: "Money & documents",
+      icon: '<path d="M3 8h18M3 8a2 2 0 012-2h14a2 2 0 012 2M3 8v10a2 2 0 002 2h14a2 2 0 002-2V8M8 13h2m4 0h2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+      flags: [
+        { label: "Asked to pay any fee — training, registration, security deposit, or kit charge", weight: 3, advice: "Legitimate employers never ask new hires to pay to start working. Any upfront payment request is a strong signal to walk away." },
+        { label: "Asked for bank details, Aadhaar, or documents very early, before any offer letter", weight: 3, advice: "Sensitive documents should only be shared after a formal, signed offer letter — never before." },
+        { label: "Told a certificate or course fee is needed to \"unlock\" the job", weight: 3, advice: "This is a well-known scam pattern. No legitimate job requires you to purchase a certificate to be hired." }
+      ]
+    },
+    {
+      name: "Communication & process",
+      icon: '<path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+      flags: [
+        { label: "Contact only via WhatsApp or Telegram, no official company email", weight: 2, advice: "Ask for communication on an official company email domain. If they refuse or avoid it, that's worth noting." },
+        { label: "Offer given with no interview, or one very short unstructured call", weight: 2, advice: "Real hiring processes usually involve at least one structured round. Ask what the evaluation process looked like." },
+        { label: "No verifiable company website, LinkedIn page, or online reviews", weight: 3, advice: "Search the company name plus 'reviews' or 'scam'. Check LinkedIn for real employees, not just the recruiter who contacted you." }
+      ]
+    },
+    {
+      name: "Pressure tactics",
+      icon: '<path d="M12 8v4m0 4h.01M10.3 3.9L2.5 17a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+      flags: [
+        { label: "Salary is unusually high for the role, location, or experience level", weight: 2, advice: "Compare the offered salary with market rates for similar roles. A big gap upward is often a lure, not generosity." },
+        { label: "Pressured to decide or pay within hours", weight: 2, advice: "Urgency is a common pressure tactic. A genuine offer can withstand a day or two of you thinking it over." }
+      ]
+    }
+  ];
+
+  const flags = categories.flatMap(c => c.flags);
+  const checkedState = new Array(flags.length).fill(false);
+  const maxScore = flags.reduce((sum, f) => sum + f.weight, 0);
+  const circumference = 2 * Math.PI * 50;
+
+  const categoriesWrap = document.getElementById('categoriesWrap');
+  let flagIndex = 0;
+  categories.forEach(cat => {
+    const block = document.createElement('div');
+    block.className = 'category-block';
+    block.innerHTML = `<div class="category-head"><div class="icon-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none">${cat.icon}</svg></div><h2>${cat.name}</h2></div>`;
+    cat.flags.forEach(flag => {
+      const i = flagIndex++;
+      const item = document.createElement('div');
+      item.className = 'check-item';
+      item.innerHTML = `<div class="checkbox">✓</div><div class="check-label">${flag.label}</div>`;
+      item.onclick = () => toggleFlag(i, item);
+      block.appendChild(item);
+    });
+    categoriesWrap.appendChild(block);
+  });
+
+  function toggleFlag(i, el) {
+    checkedState[i] = !checkedState[i];
+    el.classList.toggle('checked', checkedState[i]);
+    document.getElementById('checkedCount').textContent = checkedState.filter(Boolean).length;
+    document.getElementById('resultWrap').classList.remove('show');
+  }
+
+  let lastVerdict = null;
+
+  function computeVerdict() {
+    const score = flags.reduce((sum, f, i) => sum + (checkedState[i] ? f.weight : 0), 0);
+    const percent = Math.round((score / maxScore) * 100);
+    const company = document.getElementById('companyName').value.trim();
+
+    let level, badgeText, nextStep;
+    if (score === 0) {
+      level = 'low'; badgeText = 'No flags found';
+      nextStep = "No common red flags found in what you selected. Still worth doing a quick independent search on the company before accepting.";
+    } else if (score <= 6) {
+      level = 'low'; badgeText = 'Low risk';
+      nextStep = "A minor flag or two doesn't always mean a scam. Ask the company directly about the point(s) raised below before proceeding.";
+    } else if (score <= 12) {
+      level = 'medium'; badgeText = 'Verify further';
+      nextStep = "Several concerning patterns are present. Do not pay any money or share sensitive documents until you've independently verified the company's legitimacy.";
+    } else {
+      level = 'high'; badgeText = 'High risk';
+      nextStep = "This offer shows strong signs of a known scam pattern. Avoid paying anything or sharing personal documents, and consider reporting it.";
+    }
+
+    const activeFlags = flags.filter((f, i) => checkedState[i]);
+    return { company, score, percent, level, badgeText, nextStep, activeFlags };
+  }
+
+  function revealVerdict() {
+    const v = computeVerdict();
+
+    document.getElementById('forLabel').textContent = v.company ? `Assessment for offer from ${v.company}` : 'Assessment';
+    document.getElementById('badge').className = 'badge ' + v.level;
+    document.getElementById('badge').textContent = v.badgeText;
+    document.getElementById('scoreText').textContent = v.score + ' / ' + maxScore + ' points';
+
+    const gaugeFill = document.getElementById('gaugeFill');
+    gaugeFill.className = 'gauge-fill ' + v.level;
+    const offset = circumference - (v.percent / 100) * circumference;
+    gaugeFill.style.strokeDasharray = circumference;
+    gaugeFill.style.strokeDashoffset = offset;
+    document.getElementById('gaugePct').textContent = v.percent + '%';
+
+    document.getElementById('nextStepText').textContent = v.nextStep;
+
+    const adviceListEl = document.getElementById('adviceList');
+    adviceListEl.innerHTML = '';
+    if (v.activeFlags.length === 0) {
+      adviceListEl.innerHTML = '<div class="advice-line">No flags were selected for this offer.</div>';
+    } else {
+      v.activeFlags.forEach((f, idx) => {
+        const line = document.createElement('div');
+        line.className = 'advice-line';
+        line.innerHTML = `<span class="n">${idx + 1}</span><span>${f.advice}</span>`;
+        adviceListEl.appendChild(line);
+      });
+    }
+
+    lastVerdict = v;
+    saveToHistory(v);
+
+    document.getElementById('resultWrap').classList.add('show');
+    document.getElementById('copyToast').classList.remove('show');
+    document.getElementById('resultWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function buildSummaryText(v) {
+    let text = `Offer Check Summary\n`;
+    text += `--------------------\n`;
+    if (v.company) text += `Company: ${v.company}\n`;
+    text += `Result: ${v.badgeText} (${v.score}/${maxScore} points, ${v.percent}% risk)\n`;
+    if (v.activeFlags.length) {
+      text += `\nFlags found:\n`;
+      v.activeFlags.forEach(f => { text += `- ${f.label}\n`; });
+    }
+    text += `\nRecommended next step:\n${v.nextStep}\n`;
+    return text;
+  }
+
+  function copySummary() {
+    if (!lastVerdict) return;
+    const text = buildSummaryText(lastVerdict);
+    const showToast = () => {
+      const t = document.getElementById('copyToast');
+      t.textContent = 'Copied to clipboard.';
+      t.classList.add('show');
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(showToast).catch(() => fallbackCopy(text, showToast));
+    } else {
+      fallbackCopy(text, showToast);
+    }
+  }
+
+  function fallbackCopy(text, onDone) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
+      onDone();
+    } catch (e) {
+      const t = document.getElementById('copyToast');
+      t.textContent = 'Could not copy automatically — select and copy the text manually.';
+      t.classList.add('show');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function downloadReport() {
+    if (!lastVerdict) return;
+    const text = buildSummaryText(lastVerdict);
+    const blob = new Blob([text], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'offer-check-report.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  /* HISTORY (saved locally in this browser only) */
+  function getHistory() {
+    try { return JSON.parse(localStorage.getItem('offerCheckHistory') || '[]'); }
+    catch (e) { return []; }
+  }
+
+  function saveToHistory(v) {
+    const history = getHistory();
+    history.unshift({
+      company: v.company || 'Unnamed offer',
+      badgeText: v.badgeText,
+      level: v.level,
+      score: v.score,
+      date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+    });
+    localStorage.setItem('offerCheckHistory', JSON.stringify(history.slice(0, 10)));
+    renderHistory();
+  }
+
+  function clearHistory() {
+    localStorage.removeItem('offerCheckHistory');
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const history = getHistory();
+    const el = document.getElementById('historyList');
+    if (history.length === 0) {
+      el.innerHTML = '<div class="history-empty">No checks yet — your results will appear here after you check an offer.</div>';
+      return;
+    }
+    el.innerHTML = '';
+    history.forEach(h => {
+      const row = document.createElement('div');
+      row.className = 'history-item';
+      row.innerHTML = `
+        <div class="hi-left">
+          <span class="hi-name">${h.company}</span>
+          <span class="hi-date">${h.date}</span>
+        </div>
+        <span class="badge ${h.level}">${h.badgeText}</span>
+      `;
+      el.appendChild(row);
+    });
+  }
+
+  renderHistory();
+</script>
+
+</body>
+</html>
